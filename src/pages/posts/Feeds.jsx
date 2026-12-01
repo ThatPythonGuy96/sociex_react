@@ -16,7 +16,6 @@ const Feeds = () => {
         setLoading(true)
         api.get('api/feeds')
         .then(res => {
-            console.log(res.data);
             setPosts(res.data)
             setLoading(false)
             setError("")

@@ -1,30 +1,38 @@
-import React, { useState, useEffect, useContext } from 'react'
+import React, { useState, useEffect, useContext, useRef } from 'react'
 import '../components/css/Chat.css'
 import api from '../../api'
-import { FaMagnifyingGlass, FaCircle, FaCamera, FaImage, FaPaperPlane } from 'react-icons/fa6'
-import { Button } from 'react-bootstrap'
+import { FaMagnifyingGlass, FaImage, FaPaperPlane, FaArrowLeft } from 'react-icons/fa6'
 import AuthContext from '../../utils/AuthContext'
+import { mediaUrl } from '../../utils/media'
+import defaultAvatar from '../../assets/avatar.png'
+import Loading from '../components/ui/Loading'
+import Alert from '../components/ui/Alert'
 
 const Chat = () => {
 
 	const { user } = useContext(AuthContext)
+	const me = user?.username
 	const [socket, setSocket] = useState(null)
-	const [loading, setLoading] = useState(false)
+	const [status, setStatus] = useState('connecting') // connecting | open | closed
+	const [loading, setLoading] = useState(true)
 	const [error, setError] = useState("")
-	const [isonline, setIsOnline] = useState(false)
 	const [chats, setChats] = useState([])
 	const [activeChat, setActiveChat] = useState(null)
-	const [chat, setChat] = useState([])
 	const [messages, setMessages] = useState([])
+	const [threadLoading, setThreadLoading] = useState(false)
 	const [message, setMessage] = useState('')
+	const [query, setQuery] = useState('')
+	const [mobileView, setMobileView] = useState('list') // phones show one pane at a time
+	const historyRef = useRef(null)
+	const stickToBottom = useRef(true) // false while the reader has scrolled up
+
+	// The other person in a conversation
+	const otherUser = (c) => (c.sender_user?.username === me ? c.receiver_user : c.sender_user)
 
 	useEffect(() => {
-		setLoading(true)
 		api.get('api/chat/chats')
 		.then(res => {
 			setChats(res.data)
-			console.log(res.data);
-			
 			if (res.data.length > 0){
 				setActiveChat(res.data[0].id)
 			}
@@ -37,154 +45,182 @@ const Chat = () => {
 			setError(err.message)
 		})
 	}, [])
-	
+
 	useEffect(() => {
+		if (!activeChat) return
+		let current = true
+		setThreadLoading(true)
+		setMessages([])
+		stickToBottom.current = true
 		api.get(`api/chat/chat/${activeChat}`)
 		.then(res => {
-			setChat(res.data)
-			setMessages(res.data.dm_messages)
+			if (!current) return
+			setMessages(res.data.dm_messages || [])
+			setThreadLoading(false)
 		})
 		.catch(err => {
 			console.log(err.message)
+			if (current) setThreadLoading(false)
 		})
-	}, [`${activeChat}`])
+		return () => { current = false }
+	}, [activeChat])
 
 	useEffect(() => {
-        const websocketProtocol = window.location.protocol === 'https:' ? 'wss' : 'ws';
-        const socketURL = `${websocketProtocol}://${api.defaults.websocket}/ws/chat/${activeChat}/`;
-        const newSocket = new WebSocket(socketURL)
-        setSocket(newSocket)
-            
-        newSocket.onopen = () => {
-            console.log("Connection Established");
-			setIsOnline(true)
-        }
+		if (!activeChat) return
+		let current = true
+		setStatus('connecting')
+		const websocketProtocol = window.location.protocol === 'https:' ? 'wss' : 'ws';
+		const socketURL = `${websocketProtocol}://${api.defaults.websocket}/ws/chat/${activeChat}/`;
+		const newSocket = new WebSocket(socketURL)
+		setSocket(newSocket)
 
-        newSocket.onmessage = (event) => {
-            const data = JSON.parse(event.data);
-            console.log("Receiving chat:", data)
-            setMessages((prevMessages) => [...prevMessages, data]);
-        }
+		newSocket.onopen = () => {
+			if (current) setStatus('open')
+		}
 
-        newSocket.onclose = () => {
-            console.log('Socket closed');
-        }
+		newSocket.onmessage = (event) => {
+			if (!current) return
+			const data = JSON.parse(event.data);
+			setMessages((prevMessages) => [...prevMessages, data]);
+		}
 
-        newSocket.onerror = (error) => {
-            console.error("WebSocket error:", error);
-        }
+		newSocket.onclose = () => {
+			if (current) setStatus('closed')
+		}
 
-        return () => {
-            newSocket.close()
-        }
-    }, [`${activeChat}`])
+		newSocket.onerror = (error) => {
+			console.error("WebSocket error:", error);
+		}
 
-	const sendMessage = () => {
-        if (socket && message.trim()) {
-            socket.send(
-                JSON.stringify({
-                    room_id: `${activeChat}`,
-                    body: message,
-                    sender: user.username,
-                })
-            );
-            setMessage("")
-        }
-    }
+		return () => {
+			current = false
+			newSocket.close()
+		}
+	}, [activeChat])
+
+	// Keep the newest message in view, unless the reader scrolled up
+	const scrollToBottom = () => {
+		const el = historyRef.current
+		if (el && stickToBottom.current) el.scrollTop = el.scrollHeight
+	}
+	const trackScroll = () => {
+		const el = historyRef.current
+		if (el) stickToBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < 120
+	}
+	useEffect(scrollToBottom, [messages])
+	// On phones the thread pane is hidden until opened; scroll once it is visible
+	useEffect(() => {
+		stickToBottom.current = true
+		scrollToBottom()
+	}, [mobileView])
+
+	const openChat = (id) => {
+		setActiveChat(id)
+		setMobileView('thread')
+	}
+
+	const sendMessage = (e) => {
+		e.preventDefault()
+		if (socket && status === 'open' && message.trim()) {
+			socket.send(
+				JSON.stringify({
+					room_id: `${activeChat}`,
+					body: message,
+					sender: user.username,
+				})
+			);
+			setMessage("")
+			stickToBottom.current = true
+		}
+	}
+
+	const needle = query.trim().toLowerCase()
+	const visibleChats = chats.filter((c) => !needle || otherUser(c)?.username?.toLowerCase().includes(needle))
+	const activeConversation = chats.find((c) => c.id === activeChat)
+	const partner = activeConversation ? otherUser(activeConversation) : null
+	const statusText = status === 'connecting' ? 'Connecting…' : status === 'closed' ? 'Disconnected. Reopen this chat to reconnect.' : ''
 
 	return (
-		<div className="chat">
-			<div className="chat-app">
-				<div className="people-list">
-					<div className="input-group">
-						<div className="input-group-prepend">
-							<span className="input-group-text"><FaMagnifyingGlass /></span>
+		<div className="">
+			<div className={`chat chat--${mobileView}`}>
+				<section className="chat-list-pane" aria-label="Conversations">
+					<div className="chat-list-head">
+						<h1 className="chat-title">Messages</h1>
+						<div className="chat-search">
+							<FaMagnifyingGlass className="chat-search__icon" aria-hidden="true" />
+							<input type="search" placeholder="Search conversations" aria-label="Search conversations" value={query} onChange={(e) => setQuery(e.target.value)} />
 						</div>
-						<input type="text" className="form-control" placeholder="Search..." />
 					</div>
-					<ul className="list-unstyled chat-list mt-2 mb-0">
-						{chats && chats.map((chat, index) => (
-							<li key={index} className={`clearfix ${activeChat === chat.id ? 'active' : ''}`} onClick={() => setActiveChat(chat.id)}>
-								{user.username === chat.receiver_user.username ? (
-									<>
-										<img src={`${api.defaults.baseURL}${chat.sender_user.profile_pic}`} alt="avatar" />
-										<div className="about">
-											<div className="name">{chat.sender_user.username}</div>
-											<div className="status"> 
-												{isonline ? <><FaCircle className="online"/> online</> : <><FaCircle className="offline"/> offline</>} 
-											</div>
-										</div>
-									</>
-								) : (
-									<>
-										<img src={`${api.defaults.baseURL}${chat.receiver_user.profile_pic}`} alt="avatar" />
-										<div className="about">
-											<div className="name">{chat.receiver_user.username}</div>
-											<div className="status"> <FaCircle className='offline'/> online </div>
-										</div>
-									</>
+					<div className="chat-list-body">
+						{loading ? (
+							<Loading label="Loading conversations" />
+						) : error ? (
+							<Alert>Couldn't load your conversations ({error}). Refresh the page to try again.</Alert>
+						) : visibleChats.length === 0 ? (
+							<p className="chat-empty">{chats.length === 0 ? 'No conversations yet.' : 'No one matches your search.'}</p>
+						) : (
+							<ul className="chat-list">
+								{visibleChats.map((c) => {
+									const other = otherUser(c)
+									return (
+										<li key={c.id}>
+											<button type="button" className={`chat-row${activeChat === c.id ? ' is-active' : ''}`} onClick={() => openChat(c.id)} aria-current={activeChat === c.id || undefined}>
+												<img className="chat-avatar" src={mediaUrl(other?.profile_pic) || defaultAvatar} alt="" />
+												<span className="chat-name">{other?.username}</span>
+											</button>
+										</li>
+									)
+								})}
+							</ul>
+						)}
+					</div>
+				</section>
+
+				<section className="chat-thread-pane" aria-label="Conversation">
+					{partner ? (
+						<>
+							<header className="chat-header">
+								<button type="button" className="sx-icon-btn chat-back" onClick={() => setMobileView('list')} aria-label="Back to conversations">
+									<FaArrowLeft aria-hidden="true" />
+								</button>
+								<img className="chat-avatar" src={mediaUrl(partner.profile_pic) || defaultAvatar} alt="" />
+								<div className="chat-header__text">
+									<h2 className="chat-name">{partner.username}</h2>
+									{statusText && <small className="chat-status" role="status">{statusText}</small>}
+								</div>
+							</header>
+
+							<ul className="chat-history" ref={historyRef} onScroll={trackScroll} role="log" aria-live="polite" aria-label={`Messages with ${partner.username}`}>
+								{threadLoading && <li className="chat-history__note"><Loading size="sm" label="Loading messages" inline /></li>}
+								{!threadLoading && messages.length === 0 && (
+									<li className="chat-history__note">No messages yet. Say hello to <span className="capitalize">{partner.username}</span>.</li>
 								)}
-							</li>
-						))}
-					</ul>
-				</div>
-				<div className="chat-message">
-					<div className="chat-header clearfix">
-						<div className="row">
-							<div className="col-lg-6">
-								{user?.username === chat?.receiver_user?.username ? (
-									<>
-										<a href="">
-											<img src={`${api.defaults.baseURL}${chat.sender_user?.profile_pic}`} alt="avatar" />
-										</a>
-										<div className="chat-about">
-											<h6 className="m-b-0">{chat.sender_user?.username}</h6>
-											<small>Last seen: 2 hours ago</small>
-										</div> 
-									</> 
-								) : (
-									<>
-										<a href="">
-											<img src={`${api.defaults.baseURL}${chat.receiver_user?.profile_pic}`} alt="avatar" />
-										</a>
-										<div className="chat-about">
-											<h6 className="m-b-0">{chat.receiver_user?.username}</h6>
-											<small>Last seen: 2 hours ago</small>
-										</div> 
-									</>
-								)}
-							</div>
-							<div className="col-lg-6 hidden-sm text-right">
-								<a className="btn btn-outline-secondary"><FaCamera /></a>
-								<a className="btn btn-outline-primary"><FaImage /></a>
-							</div>
-						</div>
-					</div>
-					<div className="chat-history clearfix">
-						<ul className="m-b-0">
-							{messages.map((message, index) => (
-								<li key={index} className="clearfix">
-									<div className={`message-data ${message.sender_user?.username === user.username ? 'text-right' : ''} `}>
-										<span className="message-data-time">{message.sent}</span>
-									</div>
-									<div className={`${message.sender_user?.username === user.username ? 'other-message float-right' : 'my-message'}`}>
-										{message.body && <div className='message'>{message.body}</div> }
-										{message.image && <img src={`${api.defaults.baseURL}${message.image}`} key={index} className={`${message.sender_user?.username === user.username ? 'other-message-image' : 'my-message-image'}`}/>}
-									</div>
-								</li>
-							))}
-						
-						</ul>
-					</div>
-					<div className="send-message clearfix">
-						<div className="input-group mb-0">
-							<input type="text" placeholder="Enter text here..." value={message} onChange={(e) => setMessage(e.target.value)} /> 
-							<div className="input-group-prepend">
-								<Button className="input-group-text" onClick={sendMessage}><FaPaperPlane /></Button>
-							</div>                                 
-						</div>
-					</div>
-				</div>
+								{messages.map((m, index) => {
+									const mine = m.sender?.username === me
+									return (
+										<li key={index} className={`msg ${mine ? 'msg--mine' : 'msg--theirs'}`}>
+											{m.body && <div className="msg__bubble">{m.body}</div>}
+											{m.image && <img className="msg__image" src={mediaUrl(m.image)} alt="Shared photo" onLoad={scrollToBottom} />}
+											<span className="msg__time">{m.sent}</span>
+										</li>
+									)
+								})}
+							</ul>
+
+							<form className="chat-composer" onSubmit={sendMessage}>
+								<button type="button" className="sx-icon-btn" disabled title="Photo sharing isn't available yet" aria-label="Add photo (not available yet)">
+									<FaImage aria-hidden="true" />
+								</button>
+								<input type="text" placeholder="Write a message" aria-label="Message" value={message} onChange={(e) => setMessage(e.target.value)} autoComplete="off" />
+								<button type="submit" className="btn btn-primary chat-send" disabled={status !== 'open' || !message.trim()} aria-label="Send message">
+									<FaPaperPlane aria-hidden="true" />
+								</button>
+							</form>
+						</>
+					) : (
+						<p className="chat-empty">{loading ? '' : 'Select a conversation to start chatting.'}</p>
+					)}
+				</section>
 			</div>
 		</div>
 	)
