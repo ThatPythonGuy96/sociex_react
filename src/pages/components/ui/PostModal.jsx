@@ -1,26 +1,42 @@
 import React, { useState } from 'react'
-import { Modal, Form, Button } from 'react-bootstrap'
+import { Modal, Form } from 'react-bootstrap'
+import { FaXmark } from 'react-icons/fa6'
 import api from '../../../api'
 import { useNavigate } from 'react-router-dom'
-import Loading from '../ui/Loading'
+import Button from './Button'
+import '../css/Post.css'
+
+const MAX_IMAGES = 4;
 
 const PostModal = ({show, setShow}) => {
 	const navigate = useNavigate()
-	const handleClose = () => setShow(false);
 	const [caption, setCaption] = useState("")
 	const [images, setImages] = useState([])
 	const [posting, setPosting] = useState(false)
 	const [previews, setPreviews] = useState([]);
-	const MAX_IMAGES = 4;
+
+	const reset = () => {
+		previews.forEach((url) => URL.revokeObjectURL(url))
+		setCaption("")
+		setImages([])
+		setPreviews([])
+	}
+
+	const handleClose = () => {
+		setShow(false)
+	}
 
 	const handleImageChange = (e) => {
-		const files = Array.from(e.target.files);
-		const imagePreviews = files.map((file) => URL.createObjectURL(file));
+		// Keep at most MAX_IMAGES, even if several files are picked at once
+		const files = Array.from(e.target.files).slice(0, Math.max(MAX_IMAGES - images.length, 0));
+		e.target.value = ""
+		if (files.length === 0) return;
 		setImages((prev) => [...prev, ...files]);
-		setPreviews((prev) => [...prev, ...imagePreviews]);
+		setPreviews((prev) => [...prev, ...files.map((file) => URL.createObjectURL(file))]);
 	};
 
 	const removeImage = (index) => {
+		URL.revokeObjectURL(previews[index])
 		setImages(images.filter((_, i) => i !== index));
 		setPreviews(previews.filter((_, i) => i !== index));
 	};
@@ -38,6 +54,7 @@ const PostModal = ({show, setShow}) => {
 			navigate(`/post/${res.data.id}`)
 			setShow(false)
 			setPosting(false)
+			reset()
 		})
 		.catch(err => {
 			console.log(err.message)
@@ -46,40 +63,40 @@ const PostModal = ({show, setShow}) => {
     }
 
     return (
-		<Modal show={show} onHide={handleClose} size="lg">
+		<Modal show={show} onHide={handleClose} size="lg" centered>
 			<Modal.Header>
-				<Modal.Title>Create Post</Modal.Title>
+				<Modal.Title>Create post</Modal.Title>
 			</Modal.Header>
 			<Modal.Body>
-				<Form encType="multipart/form-data">
-					<Form.Group className="mb-3" controlId="exampleForm.ControlInput1">
+				<Form encType="multipart/form-data" onSubmit={(e) => e.preventDefault()}>
+					<Form.Group className="mb-3" controlId="postCaption">
 						<Form.Label>Caption</Form.Label>
-						<Form.Control type="text" placeholder="Caption" autoFocus value={caption} onChange={(e) => setCaption(e.target.value)}/>
+						<Form.Control as="textarea" rows={3} placeholder="What's on your mind?" autoFocus value={caption} onChange={(e) => setCaption(e.target.value)}/>
 					</Form.Group>
 
-					{images ? 
-						<div style={{display: "flex", gap: "10px", border: "1px solid blue"}}>
+					{previews.length > 0 &&
+						<div className="upload-previews">
 							{previews.map((preview, index) => (
-								<div key={index}>
-									<img src={preview} alt="Preview" width="100" height="100" />
-									<button type="button" onClick={() => removeImage(index)} style={{ position: "relative", bottom: "33px", right: "37px" }}>
-									❌
+								<div className="upload-previews__item" key={preview}>
+									<img src={preview} alt={`Selected photo ${index + 1}`} />
+									<button type="button" className="upload-previews__remove" onClick={() => removeImage(index)} aria-label={`Remove photo ${index + 1}`}>
+										<FaXmark aria-hidden="true" />
 									</button>
 								</div>
 							))}
-						</div> : null
+						</div>
 					}
 
-					<Form.Group className="mb-3" controlId="exampleForm.ControlInput3">
-						<Form.Label>Image</Form.Label>
+					<Form.Group className="mb-1" controlId="postImages">
+						<Form.Label>Photos</Form.Label>
 						<Form.Control type="file" accept="image/*" multiple onChange={handleImageChange} disabled={images.length >= MAX_IMAGES}/>
+						<p className="upload-hint">{images.length} of {MAX_IMAGES} photos added</p>
 					</Form.Group>
 				</Form>
 			</Modal.Body>
 			<Modal.Footer>
-				<Button variant="secondary" onClick={handleClose}>Close</Button>
-				<Button variant="primary" onClick={submitPost}>Post</Button>
-				{posting && <Loading />}
+				<Button variant="secondary" onClick={handleClose} disabled={posting}>Cancel</Button>
+				<Button variant="primary" onClick={submitPost} loading={posting} loadingText="Posting…" disabled={!caption.trim() && images.length === 0}>Post</Button>
 			</Modal.Footer>
 		</Modal>
     )

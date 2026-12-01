@@ -125,7 +125,7 @@ const UpdateProfile = () => {
 
 								<div className="modal-footer mt-1" style={{ borderTop: "0 solid #dee2e6" }}>
 									<Button variant='primary' type="submit" className='mx-1'>Save changes</Button>
-									<Button variant='danger'>Cancel</Button>
+									<Button variant='secondary'>Cancel</Button>
 								</div>
 							</div>
 						</div>

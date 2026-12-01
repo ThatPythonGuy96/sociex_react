@@ -1,10 +1,11 @@
 import React, { useContext, useState } from 'react'
-import { Form, Button } from 'react-bootstrap'
+import { Form } from 'react-bootstrap'
 import { Link } from 'react-router-dom'
 import api from '../../api'
 import { useNavigate } from 'react-router-dom'
 import AuthContext from '../../utils/AuthContext'
-import Loading from '../components/ui/Loading'
+import Button from '../components/ui/Button'
+import Alert from '../components/ui/Alert'
 
 const Login = () => {
     const navigate = useNavigate()
@@ -38,7 +39,8 @@ const Login = () => {
             <div className="row justify-content-center">
                 <div className="col-md-7 col-lg-5">
                     <div className="p-4 p-md-5 login">
-                        {error && <p>{error}</p>}
+                        <h1 className="h4 mb-4">Log in to Sociex</h1>
+                        <Alert>{error}</Alert>
                         <Form onSubmit={loginUser}>
                             <Form.Group className="mb-3" controlId="formBasicEmail">
                                 <Form.Label>Email address</Form.Label>
@@ -53,12 +55,11 @@ const Login = () => {
                             <Form.Group className="mb-3" controlId="formBasicCheckbox">
                                 <Form.Check type="checkbox" label="Remember me" />
                             </Form.Group>
-                            {loading && <Loading />}
-                            <Button variant="primary" type="submit">
-                                Login
+                            <Button variant="primary" type="submit" className="w-100" loading={loading} loadingText="Logging in…">
+                                Log in
                             </Button>
                         </Form>
-                        <span className='d-flex justify-content-center'>Don't have an account?<Link to="/signup">Sign Up</Link></span>
+                        <span className='d-flex justify-content-center gap-1 mt-3'>Don't have an account?<Link to="/signup" className="sx-link">Sign up</Link></span>
                     </div>
                 </div>
             </div>

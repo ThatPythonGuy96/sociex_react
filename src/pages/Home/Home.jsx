@@ -10,9 +10,9 @@ const Home = () => {
     return (
         <div className='home'>
             <Navbar />
-            <div style={{minHeight: "87vh"}}>
+            <main className='home__main'>
                 <Outlet />
-            </div>
+            </main>
             <BackToTop />
             <Footer />
         </div>

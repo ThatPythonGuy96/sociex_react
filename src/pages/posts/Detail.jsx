@@ -5,6 +5,8 @@ import { Dropdown, Button, Form, Row, Col } from 'react-bootstrap'
 import { FaComments, FaEye, FaHeart, FaRegHeart, FaEllipsisVertical, FaTelegram } from 'react-icons/fa6'
 import api from '../../api'
 import AuthContext from '../../utils/AuthContext'
+import PostImages from '../components/ui/PostImages'
+import { mediaUrl } from '../../utils/media'
 import Loader from '../components/Loader'
 import Comment from './Comments'
 
@@ -78,15 +80,15 @@ const Detail = () => {
 	}
 
     return (
-		<div className='container'>
+		<div className='container mt-4 sx-column'>
             {loading && <Loader />}
 			{loading || error !="" || 
 				<>
-					<div className='feed shad rounded py-2'>
+					<div className='feed shad'>
 						<div className="d-flex flex-row justify-content-between py-1 align-items-center border-bottom">
 							<div className="d-flex flex-row align-items-center feed-text px-2">
 								<Link to={`/profile/${post.user?.username}`}>
-									<img className="rounded-circle post-user-img" src={`${post.user?.profile_pic}`} />
+									<img className="rounded-circle post-user-img" src={mediaUrl(post.user?.profile_pic)} alt={post.user?.username || "Profile photo"} />
 								</Link>
 								<div className="d-flex flex-column flex-wrap mx-2">
 									<div className="post-user">
@@ -116,17 +118,13 @@ const Detail = () => {
 						</div>
 						<div className="p-2 px-3">
 							<span className='caption'>{post.caption}</span>
-							<div className="post-image">
-								{post && post.post_images && post.post_images.map((image, index) => (
-									<img className="image-item-detail" key={index} src={`${api.defaults.baseURL}${image.image}`} alt={image.image} />
-								))}
-							</div>
+							<PostImages images={post.post_images} />
 						</div>
 							
 						{Authenticated && 
 							<div>
 								<div className="d-flex justify-content-start p-1 px-4 border-top">
-									<button className="btn action" onClick={likePost}>
+									<button type="button" className={`btn action${liked ? ' liked' : ''}`} onClick={likePost} aria-pressed={liked} aria-label={liked ? 'Unlike' : 'Like'}>
 										{liked ? 
 											<FaHeart /> :
 											<FaRegHeart />
@@ -170,7 +168,7 @@ const Detail = () => {
 									</Form.Group>
 								</Col>
 								<Col xs="auto" className="my-1">
-									<Button type="submit"><FaTelegram /></Button>
+									<Button type="submit" aria-label="Send comment"><FaTelegram aria-hidden="true" /></Button>
 								</Col>
 							</Row>
 						</Form>

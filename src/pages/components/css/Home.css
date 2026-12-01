@@ -1,16 +1,9 @@
-.backToTop {
-    display: none;
-    position: fixed;
-    bottom: 20px;
-    right: 20px;
-    background-color: black;
-    color: #fff;
-    border: none;
-    border-radius: 5px;
-    padding: 10px 15px;
-    cursor: pointer;
-}
+/* App shell: footer sits at the bottom even on short pages */
 .home {
-  	background-color: #263A47; 
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
 }
- 
+.home__main {
+    flex: 1 0 auto;
+}

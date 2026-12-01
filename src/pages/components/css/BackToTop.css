@@ -1,0 +1,35 @@
+.sx-top-btn {
+    position: fixed;
+    right: 1rem;
+    bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+    z-index: 1010;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--sx-line);
+    border-radius: 50%;
+    background-color: var(--sx-surface-2);
+    color: var(--sx-text);
+    box-shadow: var(--sx-shadow);
+    cursor: pointer;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(8px);
+    transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s, background-color 0.15s ease, color 0.15s ease;
+}
+.sx-top-btn.is-visible {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+}
+.sx-top-btn:hover {
+    background-color: var(--sx-accent);
+    border-color: var(--sx-accent);
+    color: var(--sx-accent-ink);
+}
+@media (prefers-reduced-motion: reduce) {
+    .sx-top-btn {
+        transition: none;
+    }
+}

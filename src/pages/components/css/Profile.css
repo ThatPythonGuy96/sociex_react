@@ -17,7 +17,7 @@
     border-radius: 50%;
     height: 120px;
     width: 120px;
-    border: 2px solid white;
+    border: 3px solid var(--sx-bg);
 }
 .prof-pic {
     grid-area: 5 / 1 / 5 / 2;
@@ -27,7 +27,7 @@
     font-size: 20px;
     font-weight: 600;
     margin-left: 17px;
-    color: #bfefef;
+    color: var(--sx-text);
 }
 .username{
     grid-area: 6 / 2 / 7 / 3;
@@ -36,10 +36,15 @@
     grid-area: 5 / 6 / 6 / 8;
 }
 .edit-bottons {
-    color: #fff !important;
-    background-color: #FFBA00 !important;
-    border-color: #FFBA00 !important;
-    box-shadow: none;
+    color: var(--sx-text);
+    background-color: transparent;
+    border: 1px solid var(--sx-line);
+    font-weight: 600;
+}
+.edit-bottons:hover {
+    color: var(--sx-text);
+    background-color: var(--sx-surface-2);
+    border-color: var(--sx-muted);
 }
 .user-grid{
     display: grid;
@@ -68,27 +73,16 @@
     margin: 0px 6px;
 }
 .feed{
-    background-color: #4A5B6A !important;
     height: fit-content;
 }
 .feed-icon{
-    background-color: #728495 !important;
-}
-.card-header {
-    padding: .5rem 1rem;
-    margin-bottom: 0;
-    background-color: rgba(0, 0, 0, .03);
-    border-bottom: 1px solid rgba(0, 0, 0, .125);
+    background-color: var(--sx-surface-2) !important;
 }
 .img-xs {
     width: 37px;
     height: 37px;
 }
 .follow-botton {
-    color: #fff !important;
-    background-color: #6D9773 !important;
-    border-color: #6D9773 !important;
-    box-shadow: none;
     height: 41px !important;
     width: 45px !important;
     margin-left: 15px !important; 

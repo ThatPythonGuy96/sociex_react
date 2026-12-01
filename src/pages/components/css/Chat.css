@@ -1,8 +1,8 @@
 .chat{
-    background-color: #263A47;
+    background-color: var(--sx-bg);
     display: flex;
     height: 100vh;
-    border: 1px solid #4a555d;
+    border: 1px solid var(--sx-line);
     box-shadow: 0 1px 2px 0 rgb(0 0 0 / 10%);
 }
 .chat .chat-app {
@@ -32,11 +32,11 @@
     border-radius: 3px
 }
 .people-list .chat-list li:hover {
-    background: #efefef;
+    background: var(--sx-surface-2);
     cursor: pointer
 }
 .people-list .chat-list li.active {
-    background: #efefef
+    background: var(--sx-surface-2)
 }
 .people-list .chat-list li .name {
     font-size: 15px
@@ -55,7 +55,7 @@
     padding-left: 8px
 }
 .people-list .status {
-    color: #999;
+    color: var(--sx-muted);
     font-size: 13px
 }
 .chat .chat-message {
@@ -64,11 +64,11 @@
     display: flex;
     flex-direction: column;
     margin-left: 280px;
-    border-left: 1px solid #eaeaea
+    border-left: 1px solid var(--sx-line)
 }
 .chat-message .chat-header {
     padding: 15px 20px;
-    border-bottom: 2px solid #f4f7f6
+    border-bottom: 1px solid var(--sx-line)
 }
 .chat-message .chat-header img {
     float: left;
@@ -83,7 +83,7 @@
     flex: 1;
     overflow-y: auto;
     padding: 20px;
-    border-bottom: 2px solid #fff
+    border-bottom: 1px solid var(--sx-line)
 }
 .chat-message .chat-history ul {
     padding: 0
@@ -103,17 +103,17 @@
     width: 40px
 }
 .chat-message .chat-history .message-data-time {
-    color: #fff;
+    color: var(--sx-muted);
     padding-left: 6px
 }
 .chat-message .chat-history .message {
-    color: #444;
+    color: var(--sx-text);
     padding: 12px 12px;
     line-height: 26px;
     font-size: 16px;
     border-radius: 7px;
     position: relative;
-    background: #efefef;
+    background: var(--sx-surface-2);
 }
 .chat-message .chat-history .my-message {
     display: flex;
@@ -123,7 +123,7 @@
 }
 .chat-message .chat-history .other-message {
     text-align: right;
-    color: #444;
+    color: var(--sx-text);
     line-height: 26px;
     font-size: 16px;
     border-radius: 7px;
@@ -132,6 +132,10 @@
     flex-wrap: wrap;
     align-content: flex-end;
     align-items: flex-end;
+}
+.chat-history .other-message .message {
+    background: var(--sx-accent);
+    color: var(--sx-accent-ink);
 }
 .chat-message .send-message {
     padding: 20px
@@ -176,7 +180,7 @@
         height: 465px;
         width: 100%;
         overflow-x: auto;
-        background: #fff;
+        background: var(--sx-surface);
         left: -400px;
         display: none
     }

@@ -117,11 +117,11 @@ const ProfileHead = ({ profile }) => {
                             </Link>
                         </div>:
                         <div className="d-flex flex-row">
-                            <Link className="btn btn-primary mx-1 text-white" to='/chat'>Send Message</Link>
+                            <Link className="btn btn-primary mx-1" to='/chat'>Send Message</Link>
                             
                             {following ? 
-                                <Button className="btn-danger" onClick={followUser}> 
-                                    {following && "UnFollow"}
+                                <Button variant="secondary" onClick={followUser}> 
+                                    {following && "Unfollow"}
                                 </Button>
                                 :
                                 <Button className="btn-primary" onClick={followUser}> 

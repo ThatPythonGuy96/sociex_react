@@ -32,7 +32,7 @@ const Comments = ({comment, post}) => {
                                 <img className="rounded-circle" src={`${comment.user.profile_pic}`} style={{ height: "50px", width: "50px" }} />
                                 <div className="d-flex flex-column mx-2">
                                     <a href="">
-                                        <span className='capitalizer'><b>{comment.user.username}</b></span>
+                                        <span className='capitalize'><b>{comment.user.username}</b></span>
                                     </a>
                                     <p className="icon-num">{comment.created}</p>
                                 </div>

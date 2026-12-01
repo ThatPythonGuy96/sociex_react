@@ -6,6 +6,8 @@ import api from '../../api'
 import '../components/css/Post.css'
 import { Link } from 'react-router-dom'
 import AuthContext from '../../utils/AuthContext'
+import PostImages from '../components/ui/PostImages'
+import { mediaUrl } from '../../utils/media'
 import { useNavigate } from 'react-router-dom'
 
 const RePost = ({ post, loading, error }) => {
@@ -54,7 +56,7 @@ const RePost = ({ post, loading, error }) => {
         <>
             {loading && <Loader />}
             {loading || error !="" ||
-                <div className='feed shad rounded py-2'>
+                <div className='feed shad'>
                     <span>
                         <Link to={`/profile/${post.reposted_by}`} className="reposted-by">{post.reposted_by}</Link> reposted
                     </span>
@@ -62,7 +64,7 @@ const RePost = ({ post, loading, error }) => {
                         <div className="d-flex flex-row justify-content-between py-2 align-items-center border-bottom ">
                             <div className="d-flex flex-row align-items-center feed-text px-2">
                                 <Link to={`/profile/${post.user?.username}`}>
-                                    <img className="rounded-circle post-user-img" src={`${post.user?.profile_pic}`} />
+                                    <img className="rounded-circle post-user-img" src={mediaUrl(post.user?.profile_pic)} alt={post.user?.username || "Profile photo"} />
                                 </Link>
                                 <div className="d-flex flex-column flex-wrap mx-2">
                                     <div className="post-user">
@@ -93,13 +95,7 @@ const RePost = ({ post, loading, error }) => {
                         <Link key={post.id} to={`/post/${post.id}`}>
                             <div className="p-2 px-3">
                                 {post.caption && <span className='caption'>{post.caption}</span>}
-                                {post && post.post_images && 
-                                    <div className="post-image">
-                                        {post && post.post_images && post.post_images.map((image, index) => (
-                                            <img className="image-item" key={index} src={`${api.defaults.baseURL}${image.image}`} alt={image.image} />
-                                        ))}
-                                    </div>
-                                }
+                                <PostImages images={post.post_images} />
                             </div>
                         </Link>
                     </div>
@@ -107,7 +103,7 @@ const RePost = ({ post, loading, error }) => {
                         <div className="d-flex flex-row justify-content-between py-2 align-items-center border-bottom ">
                             <div className="d-flex flex-row align-items-center feed-text px-2">
                                 <Link to={`/profile/${post.reposted_post.user?.username}`}>
-                                    <img className="rounded-circle post-user-img" src={`${api.defaults.baseURL}${post.reposted_post.user?.profile_pic}`} />
+                                    <img className="rounded-circle post-user-img" src={mediaUrl(post.reposted_post.user?.profile_pic)} alt={post.reposted_post.user?.username || "Profile photo"} />
                                 </Link>
                                 <div className="d-flex flex-column flex-wrap mx-2">
                                     <div className="post-user">
@@ -138,13 +134,7 @@ const RePost = ({ post, loading, error }) => {
                         <Link key={post.id} to={`/post/${post.reposted_post.id}`}>
                             <div className="p-2 px-3">
                                 {post.reposted_post.caption && <span className='caption'>{post.reposted_post.caption}</span> }
-                                {post.reposted_post.post_images && 
-                                    <div className="reposted-post-post-image">
-                                        {post && post.reposted_post.post_images && post.reposted_post.post_images.map((image, index) => (
-                                            <img className="reposted-post-image-item" key={index} src={`${api.defaults.baseURL}${image.image}`} alt={image.image} />
-                                        ))}
-                                    </div>
-                                }
+                                <PostImages images={post.reposted_post.post_images} />
                             </div>
                         </Link>
                     </div>
@@ -152,7 +142,7 @@ const RePost = ({ post, loading, error }) => {
                     {Authenticated && 
                         <div>
                             <div className="d-flex justify-content-start p-1 px-4 border-top">
-                                <button className="btn action" onClick={likePost}>
+                                <button type="button" className={`btn action${liked ? ' liked' : ''}`} onClick={likePost} aria-pressed={liked} aria-label={liked ? 'Unlike' : 'Like'}>
                                     {liked ? 
                                         <FaHeart /> :
                                         <FaRegHeart />
@@ -167,10 +157,10 @@ const RePost = ({ post, loading, error }) => {
                                     <FaEye />
                                     <span className="icon-num black">{views}</span>
                                 </div>
-                                <button className="btn action">
+                                <button type="button" className="btn action" aria-label="Repost">
                                     <FaShare/>
                                 </button>
-                                <button className="btn action" onClick={bookmark}>
+                                <button type="button" className="btn action" onClick={bookmark} aria-label="Save post">
                                     <FaRegBookmark />
                                 </button>
                             </div>

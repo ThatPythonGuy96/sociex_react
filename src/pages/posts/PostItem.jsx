@@ -6,6 +6,8 @@ import api from '../../api'
 import '../components/css/Post.css'
 import { Link } from 'react-router-dom'
 import AuthContext from '../../utils/AuthContext'
+import PostImages from '../components/ui/PostImages'
+import { mediaUrl } from '../../utils/media'
 import { useNavigate } from 'react-router-dom'
 
 const PostItem = ({ post, loading, error }) => {
@@ -70,11 +72,11 @@ const PostItem = ({ post, loading, error }) => {
         <>
             {loading && <Loader />}
             {loading || error !="" ||
-                <div className='feed shad rounded py-2'>
+                <div className='feed shad'>
                     <div className="d-flex flex-row justify-content-between py-2 align-items-center border-bottom ">
                         <div className="d-flex flex-row align-items-center feed-text px-2">
                             <Link to={`/profile/${post.user?.username}`}>
-                                <img className="rounded-circle post-user-img" src={`${post.user?.profile_pic}`} />
+                                <img className="rounded-circle post-user-img" src={mediaUrl(post.user?.profile_pic)} alt={post.user?.username || "Profile photo"} />
                             </Link>
                             <div className="d-flex flex-column flex-wrap mx-2">
                                 <div className="post-user">
@@ -105,18 +107,14 @@ const PostItem = ({ post, loading, error }) => {
                     <Link key={post.id} to={`/post/${post.id}`}>
                         <div className="p-2 px-3">
                             <span className='caption'>{post.caption}</span>
-                            <div className="post-image">
-                                {post && post.post_images && post.post_images.map((image, index) => (
-                                    <img className="image-item" key={index} src={`${api.defaults.baseURL}${image.image}`} alt={image.image} />
-                                ))}
-                            </div>
+                            <PostImages images={post.post_images} />
                         </div>
                     </Link>
                         
                     {Authenticated && 
                         <div>
                             <div className="d-flex justify-content-start p-1 px-4 border-top">
-                                <button className="btn action" onClick={likePost}>
+                                <button type="button" className={`btn action${liked ? ' liked' : ''}`} onClick={likePost} aria-pressed={liked} aria-label={liked ? 'Unlike' : 'Like'}>
                                     {liked ? 
                                         <FaHeart /> :
                                         <FaRegHeart />
@@ -131,10 +129,10 @@ const PostItem = ({ post, loading, error }) => {
                                     <FaEye />
                                     <span className="icon-num black">{views}</span>
                                 </div>
-                                <button className="btn action" onClick={repost} >
+                                <button type="button" className="btn action" onClick={repost} aria-label="Repost">
                                     <FaShare/>
                                 </button>
-                                <button className="btn action" onClick={bookmarkPost}>
+                                <button type="button" className={`btn action${reposted ? ' saved' : ''}`} onClick={bookmarkPost} aria-pressed={reposted} aria-label="Save post">
                                     {reposted ?
                                         <FaBookmark /> :
                                         <FaRegBookmark />

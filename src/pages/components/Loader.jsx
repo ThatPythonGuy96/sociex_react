@@ -1,48 +1,29 @@
 import React from 'react'
-import Placeholder from 'react-bootstrap/Placeholder';
-import '../components/css/Post.css'
 
-const Loader = () => {
+// Skeleton of a post card. Pass announce={false} when several are rendered
+// together and a parent already announces the loading state.
+const Loader = ({ announce = true }) => {
     return (
-        <>
-            <div className='feed shad rounded py-2'>
-                <div className="px-3 border-bottom">
-                    <div>
-                        <Placeholder animation="wave">
-                            <Placeholder xs={12} bg="light" style={{ width: '25%' }}/>
-                        </Placeholder>
-                        <Placeholder as="p" animation="wave">
-                            <Placeholder xs={12} bg="light" style={{ width: '15%' }}/>
-                        </Placeholder>
-                    </div>
-                </div>
-                <div className="p-2 px-3">
-                    <span className='caption'>
-                        <Placeholder as="p" animation="glow">
-                            <Placeholder xs={12} bg="light" style={{ width: '85%' }} size="lg"/>
-                        </Placeholder>
-                    </span>
-                    <div className="post-image">
-                        <Placeholder as="p" animation="glow">
-                            <Placeholder xs={12} bg="light" style={{ width: "100%", height: "100%" }} />
-                        </Placeholder>
-                    </div>
-                </div>
-                <div>
-                    <div className="d-flex justify-content-start p-1 px-4 border-top">
-                        <div className='action'>
-                            <Placeholder.Button xs={4} aria-hidden="true" variant='secondary'/>
-                        </div>
-                        <div className='action'>
-                            <Placeholder.Button xs={4} aria-hidden="true" variant='secondary'/>
-                        </div>
-                        <div className="action">
-                            <Placeholder.Button xs={4} aria-hidden="true" variant='secondary'/>
-                        </div>
-                    </div>
+        <div className="feed shad" aria-hidden={!announce || undefined}>
+            {announce && <span className="visually-hidden" role="status">Loading post</span>}
+            <div className="d-flex align-items-center gap-2 p-3 border-bottom" aria-hidden="true">
+                <span className="sx-skel sx-skel--avatar" />
+                <div className="flex-grow-1 d-grid gap-2">
+                    <span className="sx-skel" style={{ width: '28%' }} />
+                    <span className="sx-skel sx-skel--sm" style={{ width: '16%' }} />
                 </div>
             </div>
-        </>
+            <div className="p-3 d-grid gap-2" aria-hidden="true">
+                <span className="sx-skel" style={{ width: '82%' }} />
+                <span className="sx-skel" style={{ width: '56%' }} />
+                <span className="sx-skel sx-skel--image mt-2" />
+            </div>
+            <div className="d-flex gap-2 px-3 py-2 border-top" aria-hidden="true">
+                <span className="sx-skel sx-skel--pill" />
+                <span className="sx-skel sx-skel--pill" />
+                <span className="sx-skel sx-skel--pill" />
+            </div>
+        </div>
     )
 }
 

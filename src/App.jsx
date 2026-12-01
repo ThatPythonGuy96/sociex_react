@@ -1,6 +1,7 @@
 import { HashRouter as Router, Routes, Route } from 'react-router-dom'
 import 'bootstrap/dist/js/bootstrap.js'
 import 'bootstrap/dist/css/bootstrap.min.css'
+import './styles/theme.css'
 import { AuthProvider } from './utils/AuthContext'
 import PrivateRoute from './utils/PrivateRoute'
 import Home from './pages/Home/Home'

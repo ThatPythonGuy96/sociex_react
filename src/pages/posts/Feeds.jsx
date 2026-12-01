@@ -3,14 +3,13 @@ import '../components/css/Post.css'
 import api from '../../api'
 import PostItem from './PostItem'
 import RePost from './RePost'
-import Group from './GroupFeed'
 import LoaderContainer from '../components/LoaderContainer'
-import Loading from '../components/ui/Loading'
+import Alert from '../components/ui/Alert'
 
 const Feeds = () => {
 
     const [posts, setPosts] = useState([])
-    const [loading, setLoading] = useState(false)
+    const [loading, setLoading] = useState(true)
     const [error, setError] = useState("")
 
     useEffect(() => {
@@ -29,24 +28,23 @@ const Feeds = () => {
         })
     }, [])
 
+    if (loading) return <LoaderContainer />
+
     return (
-        <div className='grid-8-4 container mt-4'>
-            {loading && <LoaderContainer />}
-            {loading || error !="" || 
-                <>
-                    <div>
-                        {posts && posts.map((post) => 
-                            post.reposted_post ? (
-                                <RePost key={post.id} post={post} loading={loading} error={error} />
-                            ) : (
-                                <PostItem key={post.id} post={post} loading={loading} error={error} />
-                            ) 
-                        )}
-                    </div>
-                    {/*<Group />*/}
-                </>
-            }
-            
+        <div className='container mt-4 sx-column'>
+            {error ? (
+                <Alert>Couldn't load your feed ({error}). Refresh the page to try again.</Alert>
+            ) : posts.length === 0 ? (
+                <p className='text-center text-muted py-5'>No posts yet. Follow people or share your first post.</p>
+            ) : (
+                posts.map((post) =>
+                    post.reposted_post ? (
+                        <RePost key={post.id} post={post} loading={loading} error={error} />
+                    ) : (
+                        <PostItem key={post.id} post={post} loading={loading} error={error} />
+                    )
+                )
+            )}
         </div>
     )
 }

@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { FaAngleUp } from "react-icons/fa6";
+import "../css/BackToTop.css";
 
 const BackToTop = () => {
     const [isVisible, setIsVisible] = useState(false);
@@ -9,7 +10,7 @@ const BackToTop = () => {
           setIsVisible(window.scrollY > 300); // Show when scrolled down 300px
         };
     
-        window.addEventListener("scroll", handleScroll);
+        window.addEventListener("scroll", handleScroll, { passive: true });
         return () => window.removeEventListener("scroll", handleScroll);
     }, []);
 
@@ -18,23 +19,14 @@ const BackToTop = () => {
     };
 
     return (
-        <button onClick={scrollToTop} style={{
-                position: "fixed",
-                bottom: "20px",
-                right: "20px",
-                display: isVisible ? "block" : "none",
-                padding: "10px 15px",
-                background: "black",
-                color: "#fff",
-                border: "none",
-                borderRadius: "5px",
-                cursor: "pointer",
-                boxShadow: "0 2px 10px rgba(0, 0, 0, 0.2)",
-            }}
-            onMouseOver={(e) => (e.target.style.background = "#0056b3")}
-            onMouseOut={(e) => (e.target.style.background = "black")}
+        <button
+            type="button"
+            className={`sx-top-btn${isVisible ? " is-visible" : ""}`}
+            onClick={scrollToTop}
+            aria-label="Back to top"
+            tabIndex={isVisible ? 0 : -1}
         >
-            <FaAngleUp />
+            <FaAngleUp aria-hidden="true" />
         </button>
     )
 }

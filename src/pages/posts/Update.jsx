@@ -104,7 +104,7 @@ const Update = () => {
                                 </Form.Group>
 
                                 <Button className="btn bottons mx-2" type="submit" variant='success'>Save changes</Button>
-                                <Button variant='danger'>Cancel</Button>
+                                <Button variant='secondary'>Cancel</Button>
                                 {updating && <Loading />}
                             </Form>
                         </div>

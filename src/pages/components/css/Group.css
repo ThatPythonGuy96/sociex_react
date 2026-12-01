@@ -4,10 +4,10 @@
     height: 40px;
 }
 .group-feed {
-    background-color: #4A5B6C !important;
+    background-color: var(--sx-surface-2) !important;
     padding-right: .5rem !important;
     padding-left: .5rem !important;
-    border: 1px outset #7F03BB;
+    border: 1px solid var(--sx-line);
     padding: 5px;
     border-radius: 6px;
 }
@@ -15,18 +15,10 @@
     border-radius: 50% !important;
 }
 .group-message {
-    color: white;
-    background-color: #191f25;
+    color: var(--sx-text);
+    background-color: var(--sx-bg);
     border-radius: 10px;
     padding: 5px;
-}
-.feed{
-    background-color: #4A5B6A !important;
-    padding: 0px 13px 5px !important;
-}
-.shad {
-    box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2), 0 6px 20px 0 rgba(0, 0, 0, 0.19);
-    margin: 0 0 17px 0;
 }
 .group-user {
     font-weight: 600;
@@ -34,9 +26,9 @@
 }
 .group-date {
     font-size: 11px;
-    color: #B4C5DB;
+    color: var(--sx-muted);
 }
 .group-name {
     font-weight: bold;
-    color: #fed646 !important;
+    color: var(--sx-accent) !important;
 }

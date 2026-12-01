@@ -1,89 +1,102 @@
 import React, { useContext, useState } from 'react'
-import { Navbar as NavBar, Button, Form, Row, Col, Nav, Container, Badge, Dropdown } from 'react-bootstrap'
-import { useNavigate } from 'react-router-dom'
+import { Dropdown } from 'react-bootstrap'
+import { Link, NavLink, useNavigate } from 'react-router-dom'
+import { FaPlus, FaMessage, FaBell, FaUserGroup, FaMagnifyingGlass } from 'react-icons/fa6'
 import logo from '../../assets/sociama.png'
-import { FaCirclePlus, FaMessage, FaBell, FaUsers } from "react-icons/fa6";
-import AuthContext from '../../utils/AuthContext';
-import api from '../../api'
+import defaultAvatar from '../../assets/avatar.png'
+import AuthContext from '../../utils/AuthContext'
+import { mediaUrl } from '../../utils/media'
 import PostModal from '../components/ui/PostModal'
+import './css/Navbar.css'
+
+// TODO: replace with a real unread count from the API.
+const UNREAD_NOTIFICATIONS = 9
 
 const Navbar = () => {
     const navigate = useNavigate()
-    const {user, Authenticated, setAuthenticated } = useContext(AuthContext)
-    const [show, setShow] = useState(false);
-    const handleShow = () => setShow(true);
+    const { user, Authenticated, setAuthenticated } = useContext(AuthContext)
+    const [show, setShow] = useState(false)
 
-    function logout(){
-        localStorage.removeItem("access")
-        localStorage.removeItem("refresh")
+    function logout() {
+        localStorage.removeItem('access')
+        localStorage.removeItem('refresh')
         setAuthenticated(false)
         navigate('/login')
-    }  
+    }
 
     return (
-        <NavBar collapseOnSelect expand="lg" className="bg-body-tertiary justify-content-between mb-2" bg="dark" data-bs-theme="dark">
-            <Container fluid>
-                <NavBar.Brand href="/">
-                    <img src={logo} width="25" className="d-inline-block align-top" alt="Sociama Logo" style={{ marginTop: "2px", height: "25px" }} />
-                </NavBar.Brand>
-                <Form>
-                    <Row>
-                        <Col xs="auto">
-                            <Form.Control type="text" placeholder="Search" className=" mr-sm-2"/>
-                        </Col>
-                        <Col xs="auto">
-                            <Button type="submit">Submit</Button>
-                        </Col>
-                    </Row>
-                </Form>
-                {Authenticated ? 
-                    <Nav className="justify-content-end">
-                        <Dropdown align="end" className='me-2 px-1' data-bs-theme="light">
-                            <Dropdown.Toggle as="div" id="dropdown-custom">
-                                <img className="dropdown-toggle nav-user-image mt-1" src={`${api.defaults.baseURL}${user.profile_pic}`} />
+        <header className="sx-nav">
+            <div className="container sx-nav__inner">
+                <Link to="/" className="sx-brand" aria-label="Sociex home">
+                    <img src={logo} alt="" className="sx-brand__logo" />
+                    <span className="sx-brand__name">Sociex</span>
+                </Link>
+
+                <form className="sx-search" role="search" onSubmit={(e) => e.preventDefault()}>
+                    <FaMagnifyingGlass className="sx-search__icon" aria-hidden="true" />
+                    <input type="search" placeholder="Search Sociex" aria-label="Search Sociex" />
+                </form>
+
+                {Authenticated ? (
+                    <nav className="sx-actions" aria-label="Main">
+                        <button
+                            type="button"
+                            className="btn btn-primary sx-post-btn"
+                            onClick={() => setShow(true)}
+                            aria-label="Create post"
+                        >
+                            <FaPlus aria-hidden="true" />
+                            <span className="d-none d-sm-inline">Post</span>
+                        </button>
+
+                        <NavLink to="/chat" className="sx-icon-btn" aria-label="Messages" title="Messages">
+                            <FaMessage aria-hidden="true" />
+                        </NavLink>
+                        <button type="button" className="sx-icon-btn" aria-label="Groups" title="Groups">
+                            <FaUserGroup aria-hidden="true" />
+                        </button>
+                        <button
+                            type="button"
+                            className="sx-icon-btn"
+                            aria-label={`Notifications, ${UNREAD_NOTIFICATIONS} unread`}
+                            title="Notifications"
+                        >
+                            <FaBell aria-hidden="true" />
+                            {UNREAD_NOTIFICATIONS > 0 && (
+                                <span className="sx-badge" aria-hidden="true">
+                                    {UNREAD_NOTIFICATIONS > 9 ? '9+' : UNREAD_NOTIFICATIONS}
+                                </span>
+                            )}
+                        </button>
+
+                        <Dropdown align="end">
+                            <Dropdown.Toggle as="button" type="button" className="sx-avatar-btn" aria-label="Account menu">
+                                <img src={mediaUrl(user.profile_pic) || defaultAvatar} alt="" />
                             </Dropdown.Toggle>
                             <Dropdown.Menu>
-                                <Dropdown.Item href={`#/profile/${user.username}`} className="capitalize">{user.username}</Dropdown.Item>
-                                <Dropdown.Item >Settings</Dropdown.Item>
+                                <Dropdown.Item as={Link} to={`/profile/${user.username}`} className="capitalize">
+                                    {user.username}
+                                </Dropdown.Item>
+                                <Dropdown.Item as={Link} to={`/profile/${user.username}/update`}>
+                                    Settings
+                                </Dropdown.Item>
                                 <Dropdown.Divider />
-                                <Dropdown.Item onClick={logout}>Log Out</Dropdown.Item>
+                                <Dropdown.Item className="sx-danger-item" onClick={logout}>
+                                    Log out
+                                </Dropdown.Item>
                             </Dropdown.Menu>
                         </Dropdown>
-                        <Nav.Link className='me-2 px-1' onClick={handleShow}>
-                            <span><FaCirclePlus className='fa-lg' /> Post</span>
-                        </Nav.Link>
-                        <Nav.Link className='me-2 px-1' href="#/chat"><FaMessage className='fa-lg' /></Nav.Link>
-                        <Nav.Link className='me-2 px-1'><FaUsers className='fa-lg' /></Nav.Link>
-                        <Nav.Link className='me-2 px-1'>
-                            <FaBell className='fa-lg' />
-                            <Badge pill bg="info" className="badge rounded-pill badge-notification">9</Badge>
-                        </Nav.Link>
-                        
-                        <PostModal show={show} setShow={setShow} />   
-                    </Nav> :
-                    <Nav className="justify-content-end">
-                        <Nav.Link className='me-2 px-1' href='/#/login'>Login</Nav.Link>
-                        <Nav.Link className='me-2 px-1'href='/#/signup'>SignUp</Nav.Link>
-                    </Nav>
-                }
-                <NavBar.Toggle aria-controls="responsive-navbar-nav" />
-                {/* <NavBar.Collapse id="responsive-navbar-nav">
-                    <Nav.Link href="#features"><FaCirclePlus />Post</Nav.Link>
-                    <Nav.Link href="#features"><FaMessage/></Nav.Link>
-                    <Nav.Link href="#features"><FaRegUser /></Nav.Link>
-                    <Nav.Link href="#pricing">
-                        <FaRegBell />
-                        <span className="badge rounded-pill badge-notification bg-danger">12</span>
-                    </Nav.Link>
-                    <NavDropdown title="Dropdown" id="basic-nav-dropdown">
-                        <NavDropdown.Item href="#action/3.1">{user.username}</NavDropdown.Item>
-                        <NavDropdown.Item href="#action/3.2">Settings</NavDropdown.Item>
-                        <NavDropdown.Divider />
-                        <NavDropdown.Item href="#action/3.4">Log Out</NavDropdown.Item>
-                    </NavDropdown>
-                </NavBar.Collapse> */}
-            </Container>
-        </NavBar>
+
+                        <PostModal show={show} setShow={setShow} />
+                    </nav>
+                ) : (
+                    <div className="sx-actions">
+                        <Link to="/login" className="btn btn-secondary">Log in</Link>
+                        <Link to="/signup" className="btn btn-primary">Sign up</Link>
+                    </div>
+                )}
+            </div>
+        </header>
     )
 }
 

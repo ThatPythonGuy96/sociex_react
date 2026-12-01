@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Navigate } from 'react-router-dom'
 import { jwtDecode } from 'jwt-decode'
 import api from '../api';
+import Loading from '../pages/components/ui/Loading'
 
 function PrivateRoute({ children }) {
     const [Authenticated, setAuthenticated] = useState(null);
@@ -44,7 +45,7 @@ function PrivateRoute({ children }) {
     }, [])
 
     if (Authenticated === null) {
-        return <div>Loading...</div>
+        return <Loading fullPage label="Checking your session" />
     }
 
     return Authenticated ? children : <Navigate to='/login' />;
